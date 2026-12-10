@@ -178,9 +178,11 @@ def load_clean_data():
             df[col] = df[col].astype(str).str.strip()
         df["month"] = pd.to_datetime(df["month"])
         df = df.drop_duplicates().sort_values(["month", "division", "line", "period"]).reset_index(drop=True)
-        df = df[(df["month"] >= "2017-03-01") & (df["additional_platform_time"] >= 0)].copy()
         df = df.drop(columns=["over_five_mins", "over_five_mins_perc"], errors="ignore").reset_index(drop=True)
         source_label = "NY Open Data (Live Fallback)"
+
+    # Enforce dual-division period (Mar 2017+) and valid non-negative platform wait times
+    df = df[(df["month"] >= "2017-03-01") & (df["additional_platform_time"] >= 0)].copy().reset_index(drop=True)
 
     # Ensure required display/derived columns exist
     if "year" not in df.columns:
